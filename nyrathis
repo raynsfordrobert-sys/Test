@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nyrathis — The World Believes the War is Over</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Cinzel+Decorative:wght@400;900&family=IM+Fell+English:ital@0;1&family=IM+Fell+DW+Pica&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink:       #0e0c08;
+    --parchment: #1a1610;
+    --deep:      #12100d;
+    --gold:      #c8a84b;
+    --gold-dim:  #8a6e2a;
+    --gold-pale: #e8d090;
+    --rust:      #8b2a1a;
+    --rust-dim:  #5a1a0a;
+    --steel:     #2a3a4a;
+    --fog:       #7a6a50;
+    --cream:     #d4c89a;
+    --cream-dim: #8a7a58;
+    --white:     #f0e8d0;
+    --red-seal:  #7a1510;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--deep);
+    color: var(--cream);
+    font-family: 'IM Fell English', Georgia, serif;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* ── Grain overlay ──────────────────────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 999; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    opacity: 0.6;
+  }
+
+  /* ── HERO ────────────────────────────────────────────────────── */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    padding: 4rem 2rem;
+    text-align: center;
+  }
+
+  .hero-bg {
+    position: absolute; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% 40%, #1e1a12 0%, #0e0c08 60%, #080604 100%);
+  }
+
+  /* Radiating lines from center */
+  .hero-bg::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      repeating-conic-gradient(
+        from 0deg at 50% 50%,
+        transparent 0deg,
+        rgba(200,168,75,0.015) 0.5deg,
+        transparent 1deg
+      );
+  }
+
+  /* Corner ornaments */
+  .corner {
+    position: absolute; width: 120px; height: 120px;
+    opacity: 0.35;
+  }
+  .corner svg { width: 100%; height: 100%; }
+  .corner.tl { top: 2rem; left: 2rem; }
+  .corner.tr { top: 2rem; right: 2rem; transform: scaleX(-1); }
+  .corner.bl { bottom: 2rem; left: 2rem; transform: scaleY(-1); }
+  .corner.br { bottom: 2rem; right: 2rem; transform: scale(-1); }
+
+  .hero-content { position: relative; z-index: 2; max-width: 900px; }
+
+  .eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.5em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+
+  .world-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(4rem, 12vw, 9rem);
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 0.9;
+    letter-spacing: 0.05em;
+    text-shadow:
+      0 0 60px rgba(200,168,75,0.3),
+      0 0 120px rgba(200,168,75,0.1);
+    opacity: 0;
+    animation: fadeUp 1.2s 0.5s forwards;
+    position: relative;
+  }
+
+  .world-title::after {
+    content: 'NYRATHIS';
+    position: absolute; inset: 0;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(200,168,75,0.15);
+    transform: translate(3px, 3px);
+    z-index: -1;
+  }
+
+  .divider {
+    display: flex; align-items: center; gap: 1.5rem;
+    margin: 2rem auto; max-width: 600px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+  .divider-line {
+    flex: 1; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+  .divider-diamond {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+  }
+
+  .tagline {
+    font-family: 'IM Fell English', Georgia, serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+    font-style: italic;
+    color: var(--cream);
+    line-height: 1.6;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s forwards;
+  }
+
+  .tagline em {
+    color: var(--gold-pale);
+    font-style: normal;
+  }
+
+  .tagline-sub {
+    font-size: clamp(0.85rem, 1.5vw, 1rem);
+    color: var(--fog);
+    margin-top: 1rem;
+    font-style: normal;
+    letter-spacing: 0.02em;
+    opacity: 0;
+    animation: fadeUp 1s 1.4s forwards;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem; letter-spacing: 0.4em;
+    color: var(--gold-dim); text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 1s 2s forwards, pulse 3s 2.5s infinite;
+    display: flex; flex-direction: column; align-items: center; gap: 0.8rem;
+  }
+  .scroll-hint::after {
+    content: '';
+    width: 1px; height: 40px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+    animation: drip 2s 2.5s infinite;
+  }
+
+  /* ── SEAL SECTION ─────────────────────────────────────────────── */
+  .seal-section {
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(to bottom, #0e0c08, #141208, #0e0c08);
+  }
+
+  .seal-section::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+    margin-bottom: 3rem;
+  }
+
+  .hook-text {
+    max-width: 720px; margin: 0 auto;
+    font-size: clamp(1rem, 2vw, 1.3rem);
+    line-height: 1.9;
+    color: var(--cream);
+  }
+
+  .hook-text p { margin-bottom: 1.5rem; }
+  .hook-text p:last-child { margin-bottom: 0; }
+
+  .hook-text strong {
+    color: var(--gold-pale);
+    font-weight: normal;
+    font-style: italic;
+  }
+
+  .classified-stamp {
+    display: inline-block;
+    border: 2px solid var(--rust);
+    color: var(--rust);
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.35em;
+    padding: 0.4rem 1.2rem;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+    margin: 2.5rem auto 0;
+    opacity: 0.7;
+  }
+
+  /* ── CONTINENTS ───────────────────────────────────────────────── */
+  .continents {
+    padding: 5rem 2rem;
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.2rem, 3vw, 1.8rem);
+    font-weight: 600;
+    color: var(--gold);
+    text-align: center;
+    letter-spacing: 0.15em;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-subtitle {
+    text-align: center;
+    color: var(--fog);
+    font-style: italic;
+    margin-bottom: 4rem;
+    font-size: 1rem;
+  }
+
+  .continent-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5px;
+    background: var(--gold-dim);
+    border: 1px solid var(--gold-dim);
+  }
+
+  .continent-card {
+    background: var(--parchment);
+    padding: 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+    cursor: default;
+  }
+
+  .continent-card:hover { background: #201c14; }
+
+  .continent-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .card-elarith::before  { background: linear-gradient(to right, var(--steel), #4a6a8a); }
+  .card-velzharra::before { background: linear-gradient(to right, #3a1a5a, #6a3a9a); }
+  .card-outer::before    { background: linear-gradient(to right, #1a3a2a, #3a6a4a); }
+  .card-nythrakar::before { background: linear-gradient(to right, var(--rust-dim), var(--rust)); }
+
+  .card-number {
+    font-family: 'Cinzel', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(200,168,75,0.08);
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .card-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+  .card-elarith  .card-tag { color: #6a9abb; }
+  .card-velzharra .card-tag { color: #9a6abb; }
+  .card-outer    .card-tag { color: #6aab8a; }
+  .card-nythrakar .card-tag { color: var(--rust); }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--gold-pale);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .card-descriptor {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--fog);
+    margin-bottom: 1.25rem;
+    text-transform: uppercase;
+  }
+
+  .card-body {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--cream-dim);
+  }
+
+  .card-body strong { color: var(--cream); font-weight: normal; font-style: italic; }
+
+  .card-nythrakar .card-body { color: #8a6a60; }
+  .card-nythrakar .card-name { color: #c87060; }
+
+  .redacted {
+    background: var(--rust-dim);
+    color: transparent;
+    user-select: none;
+    border-radius: 1px;
+    position: relative;
+  }
+  .redacted::after {
+    content: '█████████';
+    position: absolute; left: 0;
+    color: var(--rust-dim);
+  }
+
+  /* ── NATIONS ─────────────────────────────────────────────────── */
+  .nations {
+    padding: 5rem 2rem;
+    background: linear-gradient(to bottom, #0e0c08, #111008);
+    position: relative;
+  }
+
+  .nations::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .nations-inner { max-width: 1200px; margin: 0 auto; }
+
+  .nation-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 1px;
+    background: rgba(200,168,75,0.15);
+    border: 1px solid rgba(200,168,75,0.15);
+    margin-top: 3rem;
+  }
+
+  .nation-item {
+    background: var(--parchment);
+    padding: 2rem;
+    display: flex; gap: 1.5rem; align-items: flex-start;
+    transition: background 0.25s;
+    position: relative; overflow: hidden;
+  }
+  .nation-item:hover { background: #201c14; }
+
+  .nation-tier {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: rgba(200,168,75,0.2);
+    flex-shrink: 0;
+    line-height: 1;
+    padding-top: 0.1rem;
+  }
+
+  .nation-info { flex: 1; }
+
+  .nation-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--gold-pale);
+    margin-bottom: 0.2rem;
+  }
+
+  .nation-type {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+    margin-bottom: 0.75rem;
+  }
+
+  .nation-desc {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: var(--cream-dim);
+  }
+
+  /* ── THE SECRET ───────────────────────────────────────────────── */
+  .secret-section {
+    padding: 6rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .secret-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 50% 50%, rgba(100,20,10,0.15) 0%, transparent 70%);
+  }
+
+  .secret-section::after {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--rust), transparent);
+  }
+
+  .secret-inner { max-width: 800px; margin: 0 auto; position: relative; z-index: 2; }
+
+  .secret-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.5em;
+    color: var(--rust);
+    text-transform: uppercase;
+    margin-bottom: 2rem;
+  }
+
+  .secret-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 4vw, 2.5rem);
+    color: #c87060;
+    margin-bottom: 2rem;
+    line-height: 1.3;
+    text-shadow: 0 0 40px rgba(139,42,26,0.4);
+  }
+
+  .secret-body {
+    font-size: clamp(0.95rem, 1.8vw, 1.15rem);
+    line-height: 1.9;
+    color: #8a7060;
+  }
+
+  .secret-body p { margin-bottom: 1.25rem; }
+  .secret-body strong { color: #c87060; font-weight: normal; font-style: italic; }
+
+  .three-truths {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1px;
+    background: rgba(139,42,26,0.3);
+    border: 1px solid rgba(139,42,26,0.3);
+    margin: 3rem 0;
+    text-align: left;
+  }
+
+  .truth-item {
+    background: #140a08;
+    padding: 1.75rem;
+  }
+
+  .truth-num {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: var(--rust);
+    margin-bottom: 0.75rem;
+    text-transform: uppercase;
+  }
+
+  .truth-text {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #8a7060;
+  }
+
+  .truth-text strong { color: #c87060; font-style: italic; font-weight: normal; }
+
+  /* ── WHAT KIND OF GAME ────────────────────────────────────────── */
+  .game-section {
+    padding: 5rem 2rem;
+    background: #0e0c08;
+    position: relative;
+  }
+
+  .game-section::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .game-inner { max-width: 1100px; margin: 0 auto; }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .game-pillar {
+    position: relative;
+    padding: 2rem;
+    border-left: 2px solid var(--gold-dim);
+  }
+
+  .pillar-icon {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+    opacity: 0.7;
+  }
+
+  .pillar-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.15em;
+    color: var(--gold-pale);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .pillar-body {
+    font-size: 0.9rem;
+    line-height: 1.75;
+    color: var(--cream-dim);
+  }
+
+  /* ── QUOTE ────────────────────────────────────────────────────── */
+  .quote-section {
+    padding: 5rem 2rem;
+    text-align: center;
+    position: relative;
+  }
+
+  .quote-section::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .pull-quote {
+    max-width: 700px; margin: 0 auto;
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+    line-height: 1.6;
+    color: var(--gold-pale);
+  }
+
+  .pull-quote::before {
+    content: '\201C';
+    display: block;
+    font-size: 5rem;
+    color: var(--gold-dim);
+    line-height: 0.6;
+    margin-bottom: 1.5rem;
+    font-family: 'IM Fell English', Georgia, serif;
+  }
+
+  .quote-attr {
+    margin-top: 2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold-dim);
+    text-transform: uppercase;
+  }
+
+  /* ── CALL TO ACTION ───────────────────────────────────────────── */
+  .cta-section {
+    padding: 6rem 2rem;
+    text-align: center;
+    position: relative;
+    background: linear-gradient(to bottom, #0e0c08, #0a0806);
+  }
+
+  .cta-section::before {
+    content: '';
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    width: 60%; height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .cta-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.3rem, 3vw, 2rem);
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  .cta-body {
+    max-width: 560px; margin: 0 auto 3rem;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--fog);
+    font-style: italic;
+  }
+
+  .cta-tags {
+    display: flex; flex-wrap: wrap; gap: 0.75rem;
+    justify-content: center; margin-bottom: 3rem;
+  }
+
+  .cta-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold-dim);
+    padding: 0.4rem 1rem;
+  }
+
+  .footer-rule {
+    width: 60%; margin: 0 auto;
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+  }
+
+  .footer-text {
+    margin-top: 2rem;
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.4em;
+    color: rgba(200,168,75,0.25);
+    text-transform: uppercase;
+  }
+
+  /* ── ANIMATIONS ───────────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; }
+    50%       { opacity: 1; }
+  }
+
+  @keyframes drip {
+    0%   { transform: scaleY(0); transform-origin: top; opacity: 1; }
+    60%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+    100% { transform: scaleY(1); transform-origin: top; opacity: 0; }
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1; transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.15s; }
+  .reveal-delay-2 { transition-delay: 0.3s; }
+  .reveal-delay-3 { transition-delay: 0.45s; }
+  .reveal-delay-4 { transition-delay: 0.6s; }
+
+  /* Hover shimmer on nation cards */
+  .nation-item::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent 40%, rgba(200,168,75,0.03) 100%);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HERO ──────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-bg"></div>
+
+  <!-- Corner ornaments -->
+  <div class="corner tl">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M5 5 L5 95" stroke="#c8a84b" stroke-width="0.5"/>
+      <path d="M5 5 L95 5" stroke="#c8a84b" stroke-width="0.5"/>
+      <path d="M5 5 L25 25" stroke="#c8a84b" stroke-width="0.5"/>
+      <circle cx="5" cy="5" r="3" fill="#c8a84b"/>
+      <path d="M5 35 L15 35 L15 5" stroke="#c8a84b" stroke-width="0.3" fill="none"/>
+      <path d="M35 5 L35 15 L5 15" stroke="#c8a84b" stroke-width="0.3" fill="none"/>
+      <path d="M20 5 L20 20 L5 20" stroke="#c8a84b" stroke-width="0.2" stroke-dasharray="2 2" fill="none"/>
+    </svg>
+  </div>
+  <div class="corner tr"><svg viewBox="0 0 100 100" fill="none"><path d="M5 5 L5 95" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L95 5" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L25 25" stroke="#c8a84b" stroke-width="0.5"/><circle cx="5" cy="5" r="3" fill="#c8a84b"/><path d="M5 35 L15 35 L15 5" stroke="#c8a84b" stroke-width="0.3" fill="none"/><path d="M35 5 L35 15 L5 15" stroke="#c8a84b" stroke-width="0.3" fill="none"/></svg></div>
+  <div class="corner bl"><svg viewBox="0 0 100 100" fill="none"><path d="M5 5 L5 95" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L95 5" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L25 25" stroke="#c8a84b" stroke-width="0.5"/><circle cx="5" cy="5" r="3" fill="#c8a84b"/><path d="M5 35 L15 35 L15 5" stroke="#c8a84b" stroke-width="0.3" fill="none"/><path d="M35 5 L35 15 L5 15" stroke="#c8a84b" stroke-width="0.3" fill="none"/></svg></div>
+  <div class="corner br"><svg viewBox="0 0 100 100" fill="none"><path d="M5 5 L5 95" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L95 5" stroke="#c8a84b" stroke-width="0.5"/><path d="M5 5 L25 25" stroke="#c8a84b" stroke-width="0.5"/><circle cx="5" cy="5" r="3" fill="#c8a84b"/><path d="M5 35 L15 35 L15 5" stroke="#c8a84b" stroke-width="0.3" fill="none"/><path d="M35 5 L35 15 L5 15" stroke="#c8a84b" stroke-width="0.3" fill="none"/></svg></div>
+
+  <div class="hero-content">
+    <p class="eyebrow">A World of Political Intrigue &amp; Hidden Conspiracy</p>
+    <h1 class="world-title">NYRATHIS</h1>
+    <div class="divider">
+      <div class="divider-line"></div>
+      <div class="divider-diamond"></div>
+      <div class="divider-line"></div>
+    </div>
+    <p class="tagline">
+      Three continents. Dozens of nations. Two millennia of uneasy peace.<br>
+      <em>The world believes the war is over.</em>
+    </p>
+    <p class="tagline-sub">The war never ended. It only learned to be patient.</p>
+  </div>
+
+  <div class="scroll-hint">Descend</div>
+</section>
+
+<!-- ── THE WORLD ──────────────────────────────────────────────────────── -->
+<section class="seal-section">
+  <p class="section-label reveal">World Overview</p>
+  <div class="hook-text reveal reveal-delay-1">
+    <p>Two thousand years ago, the Sundering War ended when the undead continent of Nythrakar was sealed behind a vast supernatural Barrier. The great necromancer Malakar fell. His armies collapsed. The living world exhaled.</p>
+    <p>Nations rebuilt. Ideologies hardened. Ironvale raised its factories and banned magic entirely. Vel'Zharra wove leylines into living doctrine. The Steel Dominion mastered the western ocean. The world moved on, fractured and proud and entirely certain of one thing:</p>
+    <p><strong>The existential threat was defeated. History had ended. The future was theirs.</strong></p>
+    <p>They were wrong about almost all of it.</p>
+  </div>
+  <div class="classified-stamp reveal reveal-delay-2">Continent-Level Intelligence · Restricted Distribution</div>
+</section>
+
+<!-- ── CONTINENTS ────────────────────────────────────────────────────── -->
+<section class="continents">
+  <h2 class="section-title reveal">The Known World</h2>
+  <p class="section-subtitle reveal reveal-delay-1">Three continents visible on any map. One that isn't.</p>
+
+  <div class="continent-grid">
+    <div class="continent-card card-elarith reveal">
+      <span class="card-number">I</span>
+      <p class="card-tag">Western Continent</p>
+      <h3 class="card-name">Elarith</h3>
+      <p class="card-descriptor">The Rational Bloc · Industry &amp; Order</p>
+      <p class="card-body">The continent that chose science over magic in the aftermath of the war. Industrial nations, rigid alliances, and a deep, doctrinal suspicion of anything arcane. <strong>Ironvale enforces the prohibition. Brassreach powers the foundries. The Steel Dominion controls the sea.</strong> Progress is measured in steel output and naval tonnage, and the future belongs to whoever can manufacture it fastest.</p>
+    </div>
+
+    <div class="continent-card card-velzharra reveal reveal-delay-1">
+      <span class="card-number">II</span>
+      <p class="card-tag">Eastern Continent</p>
+      <h3 class="card-name">Vel'Zharra</h3>
+      <p class="card-descriptor">The Arcane Bloc · Magic &amp; Dynasty</p>
+      <p class="card-body">Ancient magical dynasties, living leyline networks, and arcane traditions refined over two millennia. <strong>Where Elarith builds machines, Vel'Zharra builds spells.</strong> The two continents regard each other with the specific hostility of ideological rivals who need each other economically and would rather not admit it.</p>
+    </div>
+
+    <div class="continent-card card-outer reveal reveal-delay-2">
+      <span class="card-number">III</span>
+      <p class="card-tag">The Maritime Territories</p>
+      <h3 class="card-name">The Outer Lands</h3>
+      <p class="card-descriptor">Autonomous · Piracy &amp; Freedom</p>
+      <p class="card-body">Neither continent controls the sea between them. The Outer Lands do — through pirate courts, grey markets, and mercenary fleets that make deepwater routes impassable without their blessing. <strong>No invasion fleet moves without Outer Lands permission. They have never given it.</strong> The world's informal power centre, invisible on any official map.</p>
+    </div>
+
+    <div class="continent-card card-nythrakar reveal reveal-delay-3">
+      <span class="card-number">IV</span>
+      <p class="card-tag">Behind the Barrier</p>
+      <h3 class="card-name">Nythrakar</h3>
+      <p class="card-descriptor"><span class="redacted">CLASSIFIED</span> · The Fourth Continent</p>
+      <p class="card-body" style="color:#6a4a40;">The sealed continent. Malakar's domain. The world believes it is a dead place, frozen behind the Barrier for two thousand years. <strong style="color:#a06050;">The world is wrong.</strong> Nythrakar is active, organised, evolving — and it has had two millennia to prepare. What lies behind the Barrier is not a corpse. It is a patient mind watching through ten thousand eyes the living world does not know exist.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── NATIONS ────────────────────────────────────────────────────────── -->
+<section class="nations">
+  <div class="nations-inner">
+    <h2 class="section-title reveal">The Nations of Elarith</h2>
+    <p class="section-subtitle reveal reveal-delay-1">Each a fully realised power — with its own secrets it has not found yet</p>
+
+    <div class="nation-list">
+
+      <div class="nation-item reveal">
+        <div class="nation-tier">5</div>
+        <div class="nation-info">
+          <div class="nation-name">The Ironvale Confederacy</div>
+          <div class="nation-type">Rationalist Technocracy · Continental Superpower</div>
+          <div class="nation-desc">Magic is illegal. Behaviour is monitored. Science is doctrine. The most powerful nation in Elarith runs like clockwork — and is more deeply compromised than it has any way to know.</div>
+        </div>
+      </div>
+
+      <div class="nation-item reveal reveal-delay-1">
+        <div class="nation-tier">4</div>
+        <div class="nation-info">
+          <div class="nation-name">The Steel Dominion</div>
+          <div class="nation-type">Naval Admiralty · Maritime Superpower</div>
+          <div class="nation-desc">The western ocean belongs to the Dominion's steel-clad fleet. Its storm rituals, its emotional culture, its geological accidents — all of them are accidentally making it the hardest nation on the continent to spy on.</div>
+        </div>
+      </div>
+
+      <div class="nation-item reveal reveal-delay-2">
+        <div class="nation-tier">4</div>
+        <div class="nation-info">
+          <div class="nation-name">The Brassreach Directorate</div>
+          <div class="nation-type">Corporate Industrial State · Heavy Industry</div>
+          <div class="nation-desc">Seven megacorporations govern through contract law, mutual competition, and the fragile Ironclad Accords. The foundries never stop. The prototype labs occasionally destroy city blocks. Something buried deep under the Great Brass Basin has been waiting for two thousand years.</div>
+        </div>
+      </div>
+
+      <div class="nation-item reveal">
+        <div class="nation-tier">3</div>
+        <div class="nation-info">
+          <div class="nation-name">The Gearsong Republic</div>
+          <div class="nation-type">Inventor-Labour Alliance · Creative Technocracy</div>
+          <div class="nation-desc">Elarith's creative heart — craftsmanship, invention, and shared labour. The nation that produces the ideas the Industrial Core manufactures at scale.</div>
+        </div>
+      </div>
+
+      <div class="nation-item reveal reveal-delay-1">
+        <div class="nation-tier">2</div>
+        <div class="nation-info">
+          <div class="nation-name">The Cogspire Union</div>
+          <div class="nation-type">Worker-Led Federation · Labour Power</div>
+          <div class="nation-desc">The continent's breadbasket and primary food supplier. The one leverage point every industrial nation depends on and none of them want to admit to.</div>
+        </div>
+      </div>
+
+      <div class="nation-item reveal reveal-delay-2">
+        <div class="nation-tier">2</div>
+        <div class="nation-info">
+          <div class="nation-name">The Forged Marches</div>
+          <div class="nation-type">Northern Frontier Garrison · Last Wall</div>
+          <div class="nation-desc">The only force on the continent with a unified mission: watch the north. They maintain the anti-undead fortifications from the Sundering era. They have no idea what they are actually watching for.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── THE SECRET ─────────────────────────────────────────────────────── -->
+<section class="secret-section">
+  <div class="secret-inner">
+    <p class="secret-label reveal">The Truth Beneath Everything</p>
+    <h2 class="secret-title reveal reveal-delay-1">Malakar Never Died.<br>He Simply Waited.</h2>
+
+    <div class="three-truths reveal reveal-delay-2">
+      <div class="truth-item">
+        <p class="truth-num">Truth I — The Barrier</p>
+        <p class="truth-text">The living world believes the Barrier seals Nythrakar in. <strong>Malakar built the Barrier himself.</strong> It keeps the living world out — and lets exactly what he chooses through.</p>
+      </div>
+      <div class="truth-item">
+        <p class="truth-num">Truth II — The Watchers</p>
+        <p class="truth-text">For two thousand years, agents have walked among every nation, reporting back. They are not spies. They are not assassins. <strong>They are sensors. And they are everywhere.</strong></p>
+      </div>
+      <div class="truth-item">
+        <p class="truth-num">Truth III — The Doctrine</p>
+        <p class="truth-text">Ironvale's entire civilisational identity — its anti-magic doctrine, its rationalist philosophy, its APA — was built on <strong>a misreading of Dhampir activity</strong> that Malakar neither caused nor needed to engineer.</p>
+      </div>
+    </div>
+
+    <div class="secret-body reveal reveal-delay-3">
+      <p>The world is not standing on the edge of a threat. It is standing inside one that has been building for two millennia. Every alliance fractured at the wrong moment. Every reformer who almost changed things found unexpected resistance. Every promising investigation dissolved before it reached a conclusion.</p>
+      <p><strong>None of this was accident. None of it was human conspiracy.</strong><br>It was patient, distributed, invisible management by a distributed intelligence that thinks in centuries and has been watching the living world like a chess board for two thousand years.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHAT KIND OF GAME ───────────────────────────────────────────────── -->
+<section class="game-section">
+  <div class="game-inner">
+    <h2 class="section-title reveal">What Kind of Game Is This?</h2>
+    <p class="section-subtitle reveal reveal-delay-1">Nyrathis is built for the players who want more than a dungeon at the end of the road</p>
+
+    <div class="game-grid">
+      <div class="game-pillar reveal">
+        <div class="pillar-icon">⚖</div>
+        <div class="pillar-title">Political Intrigue</div>
+        <div class="pillar-body">Corporate megacorporations, naval admiralties, rationalist technocracies, and labour coalitions all pursuing incompatible agendas. Every alliance has a price. Every price has a consequence.</div>
+      </div>
+      <div class="game-pillar reveal reveal-delay-1">
+        <div class="pillar-icon">🔍</div>
+        <div class="pillar-title">Investigation & Conspiracy</div>
+        <div class="pillar-body">The true threat cannot be detected by any instrument any nation has built. Finding it means asking questions none of the existing frameworks support — and convincing powerful people that the answers matter.</div>
+      </div>
+      <div class="game-pillar reveal reveal-delay-2">
+        <div class="pillar-icon">🗺</div>
+        <div class="pillar-title">World-Scale Stakes</div>
+        <div class="pillar-body">Sessions can be local — a corporate espionage job in Brassreach, a Dominion naval engagement — while the larger pattern assembles in the background. Every thread connects. Every nation has secrets it hasn't found yet.</div>
+      </div>
+      <div class="game-pillar reveal reveal-delay-3">
+        <div class="pillar-icon">⚔</div>
+        <div class="pillar-title">Meaningful Combat</div>
+        <div class="pillar-body">War-Foundry exosuits. Steel-clad naval engagements. Null-field infantry operations. Combat exists and matters — but the most dangerous things in Nyrathis cannot be fought with swords.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── PULL QUOTE ─────────────────────────────────────────────────────── -->
+<section class="quote-section">
+  <div class="pull-quote reveal">
+    The world does not suffer from a lack of power.<br>
+    It suffers from a lack of the right questions.
+  </div>
+  <p class="quote-attr reveal reveal-delay-1">Nyrathis — A World Bible in Active Development</p>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────────────── -->
+<section class="cta-section">
+  <h2 class="cta-title reveal">Built for the Table</h2>
+  <p class="cta-body reveal reveal-delay-1">
+    Complete nation dossiers. Full GM canon with secret-layer intelligence files.
+    A world with enough depth to run for years without repeating itself.
+  </p>
+  <div class="cta-tags reveal reveal-delay-2">
+    <span class="cta-tag">Political Intrigue</span>
+    <span class="cta-tag">Investigative Play</span>
+    <span class="cta-tag">Industrial Fantasy</span>
+    <span class="cta-tag">Long-Form Campaign</span>
+    <span class="cta-tag">Secret Mythology</span>
+    <span class="cta-tag">Multiple Nations</span>
+    <span class="cta-tag">System Agnostic</span>
+  </div>
+  <div class="footer-rule reveal reveal-delay-3"></div>
+  <p class="footer-text reveal reveal-delay-4">Nyrathis World Bible · v2.3 · In Active Development</p>
+</section>
+
+<script>
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Subtle parallax on hero
+  window.addEventListener('scroll', () => {
+    const hero = document.querySelector('.hero-content');
+    const scrolled = window.pageYOffset;
+    if (hero && scrolled < window.innerHeight) {
+      hero.style.transform = `translateY(${scrolled * 0.25}px)`;
+      hero.style.opacity = 1 - (scrolled / window.innerHeight) * 1.2;
+    }
+  });
+</script>
+</body>
+</html>
